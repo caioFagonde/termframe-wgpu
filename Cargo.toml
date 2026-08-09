@@ -1,0 +1,78 @@
+[package]
+name = "termframe-wgpu"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.87"
+description = "Surface-free wgpu rendering and high-resolution terminal graphics presentation"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/caion/termframe-wgpu"
+keywords = ["terminal", "wgpu", "vulkan", "tui", "graphics"]
+categories = ["graphics", "rendering", "command-line-interface"]
+readme = "README.md"
+include = [
+    "src/**/*.rs",
+    "shaders/**/*.wgsl",
+    "examples/**/*.rs",
+    "tests/**/*.rs",
+    "benches/**/*.rs",
+    "docs/**/*.md",
+    "Cargo.toml",
+    "README.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "LICENSE-APACHE",
+    "LICENSE-MIT",
+]
+
+[features]
+default = ["terminal", "shader-validation"]
+terminal = ["dep:base64", "dep:png"]
+shader-validation = ["dep:naga"]
+ratatui = ["terminal", "dep:ratatui"]
+serde = ["dep:serde"]
+
+[dependencies]
+bitflags = "2.9"
+bytemuck = { version = "1.23", features = ["derive"] }
+pollster = "0.4"
+thiserror = "2.0"
+tracing = "0.1"
+wgpu = "30.0"
+
+base64 = { version = "0.22", optional = true }
+naga = { version = "30.0", features = ["wgsl-in"], optional = true }
+png = { version = "0.18", optional = true }
+ratatui = { version = "0.29", optional = true, default-features = false }
+serde = { version = "1.0", features = ["derive"], optional = true }
+
+[dev-dependencies]
+criterion = { version = "0.7", features = ["html_reports"] }
+
+[[bench]]
+name = "presenters"
+harness = false
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+similar_names = "allow"
+too_many_arguments = "allow"
+# These are deliberate at pixel/GPU API boundaries or would make the public
+# docs repeat the crate-level error contract on every fallible constructor.
+cast_possible_truncation = "allow"
+cast_precision_loss = "allow"
+cast_sign_loss = "allow"
+default_trait_access = "allow"
+float_cmp = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+needless_pass_by_value = "allow"
